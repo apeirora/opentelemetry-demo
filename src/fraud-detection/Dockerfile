@@ -19,7 +19,10 @@ FROM base AS builder
 # BuildKit skips unused stages, so depend on the test marker to require tests before building the release.
 COPY --from=test /tmp/fraud-detection-tests-passed /tmp/fraud-detection-tests-passed
 
-RUN gradle shadowJar
+RUN --mount=type=secret,id=github_token \
+    GITHUB_TOKEN=$(cat /run/secrets/github_token) \
+    GITHUB_ACTOR=github-actions \
+    gradle shadowJar
 
 # -----------------------------------------------------------------------------
 
